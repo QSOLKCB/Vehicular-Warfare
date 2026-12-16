@@ -46,7 +46,7 @@ Choose **Battle Director** in the observation camera selector to orbit a friendl
 
 Choose **The Big Battle · 24 vehicles** to command twelve Cobalt crews against twelve Ember crews on the same coastal board. Each numbered section has a helicopter, tank, walker and cutter. [Big Battle roster and limits](docs/BIG_BATTLE.md)
 
-Choose **Operation Overlord · Tactical Intelligence** to assign doctrines and section tasks to twelve crews. Open **Decision inspector** for a selected crew or **Subject decision** in Battle Director. Dashed rings on the chart mark last-known positions. [Operation controls and replay](docs/OVERLORD.md)
+Choose **Operation Overlord · Tactical Intelligence** to command twelve crews. Start in **Plan deployment** with the clock stopped. Try **2 · Support → Push crossing → Start battle**. Use **Plan orders** mid-battle or press **Space** on the map. Switch between ¼×, ½× and 1× speed as needed. Ember commits its second and third sections at 18 and 45 seconds of battle time. Your reserve stays back until you send it. Open **Decision inspector** for a selected crew or **Subject decision** in Battle Director. Dashed rings on the chart mark last-known positions. [Operation controls and replay](docs/OVERLORD.md)
 
 The [command-mode numerical API](docs/COMMAND_AUTHORITY.md) lets four independently ordered crews share this battlefield. Its versioned receipt records group orders and waypoints.
 

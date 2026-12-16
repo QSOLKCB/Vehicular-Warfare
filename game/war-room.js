@@ -1,5 +1,6 @@
 import {sight} from '../sim/terrain.js';
 import {vehicleGun} from '../sim/combined-vehicles.js';
+import {FRONT_ID,WAVES} from '../sim/overlord-front.js';
 import {Clock,HZ} from '../sim/clock.js';
 import {COMBINED_LIMIT,REQUIRED_DEFENDERS} from '../sim/combined-world.js';
 import {commandContacts,MAX_COMMAND_REPLAY_BYTES} from '../sim/command-world.js';
@@ -25,6 +26,20 @@ let mode='briefing',screen='map',camera='overview',raf=0,lastFrame=null,view=nul
 let drag=null,loading=null,contactKey,contextLost=false;
 let heldFrame=null,subjectKey='',sweepStart=null,lastDirector=null;
 const director=el('directorTools');
+let planning=false;
+const isFront=()=>world.scenario===FRONT_ID;
+function resetTempo(){
+  clock.reset();lastFrame=null;
+  const active=isFront() && mode==='live';
+  el('tempo').hidden=!active;
+  el('plan').textContent=planning?(world.tick?'Resume battle':'Start battle'):'Plan orders';
+  document.body.classList.toggle('planning',active && planning);
+}
+function togglePlan(){
+  if(!isFront() || mode!=='live')return;
+  planning=!planning;resetTempo();
+  (screen==='map'?canvas:battle).focus({preventScroll:true});
+}
 const metrics={frames:[],mapMs:[],sceneMs:[],tickMs:[],orderMs:[],draws:0,lastDraw:null};
 const sample=(values,n)=>{if(values.length===240)values.shift();values.push(n);};
 const friendly=()=>world.actors.filter(a=>a.faction==='cobalt');
@@ -76,7 +91,7 @@ function box(){
   return drag?.button===0 && drag.moved ? [drag.x,drag.y,drag.u-drag.x,drag.v-drag.y]:null;
 }
 function liveMusic(visible){
-  if(el('music').checked && mode==='live'){
+  if(el('music').checked && mode==='live' && !planning){
     try{
       const w=presentation(visible);
       if(!music)music=new CreatorMusic(w);
@@ -140,6 +155,19 @@ function updateUi(visible){
       changeText(el('contactText'),contactReport(chartContacts(world,visible),world.tick));
     for(const id of ['assignDoctrine','issueTask'])el(id).disabled=!selected.size || mode!=='live';
   }
+  el('front').hidden=!isFront();
+  if(isFront()){
+    const active=friendly().filter(a=>a.hp);
+    const next=WAVES.find(t=>t>world.tick);
+    const phase=planning?'Clock stopped':next?'Ember push in '+Math.ceil((next-world.tick)/HZ)+'s':'Final push';
+    changeText(el('phase'),phase+' · '+active.length+'/12 crews');
+    for(const button of el('sections').children){
+      const members=active.filter(a=>a.section===Number(button.dataset.section));
+      button.disabled=!members.length;
+      button.setAttribute('aria-pressed',String(members.length>0 && selected.size===members.length && members.every(a=>selected.has(a.id))));
+    }
+    for(const id of ['push','guard'])el(id).disabled=!selected.size || mode!=='live';
+  }
   const sec=Math.ceil((COMBINED_LIMIT-world.tick)/HZ);
   changeText(el('clock'),String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'));
   const relay=visible.some(a=>a.kind==='relay')?'online':world.captured?'disabled':'unconfirmed';
@@ -150,7 +178,7 @@ function updateUi(visible){
 function draw(){
   const visible=visibleActors();
   if(screen==='map'){
-    const t=performance.now();map.draw(world,visible,selected,box(),el('retro').checked);
+    const t=performance.now();map.draw(world,visible,selected,box(),el('retro').checked,isFront()?presentation(visible).shots:null,planning);
     sample(metrics.mapMs,performance.now()-t);
   }else{
     const t=performance.now();
@@ -196,12 +224,13 @@ function showScreen(next){
   director.hidden=!observing || camera!=='director';
 }
 function dialog(next,text){
-  clearSession();mode=next;
+  clearSession();mode=next;resetTempo();
   const names={briefing:scenario.title??'The War Room',paused:'Command paused',debrief:world.status==='victory'?'Crossing secured':'Operation ended',
     verified:'Replay verified'};
   el('panelTitle').textContent=names[next];if(text)el('panelText').textContent=text;
   el('primary').textContent=next==='paused'?'Resume command':next==='briefing'?'Deploy crews':'New mission';
   el('inspectFrame').hidden=next==='briefing' || contextLost;
+  if(isFront() && next==='briefing')el('primary').textContent='Plan deployment';
   el('restart').hidden=next!=='paused';el('save').hidden=next==='briefing';
   if(!panel.open)panel.showModal();
 }
@@ -247,7 +276,7 @@ function frame(now){
   if(mode!=='live')return;
   if(lastFrame!==null)sample(metrics.frames,now-lastFrame);lastFrame=now;
   try{
-    clock.frame(now,()=>{
+    if(!planning)clock.frame(isFront()?now*(Number(el('rate').value)||1):now,()=>{
       if(world.status!=='active')return;
       const start=performance.now();stepCommand(world);sample(metrics.tickMs,performance.now()-start);
     });
@@ -269,12 +298,14 @@ function start(fresh){
     world=createCommandWorld();
     if(world.seed!==oldSeed)map=new StrategicMap(canvas,world);
     selected.clear();groups.clear();contactKey=undefined;camera='overview';
-    map.cx=-6;map.cz=0;map.zoom=2.2;showScreen('map');
+    planning=isFront();
+    el('rate').value='1';
+    map.cx=-6;map.cz=0;map.zoom=isFront()?1.12:2.2;showScreen('map');
     for(const n of ['frames','mapMs','sceneMs','tickMs','orderMs'])metrics[n].length=0;
     metrics.lastDraw=null;metrics.draws=0;
-    el('feedback').textContent='Select a crew to issue orders.';
+    el('feedback').textContent=isFront()?'Select a section, then give orders. Space starts or stops the clock.':'Select a crew to issue orders.';
   }
-  panel.close();el('report').textContent='';mode='live';
+  panel.close();el('report').textContent='';mode='live';resetTempo();
   (screen==='map'?canvas:battle).focus({preventScroll:true});
   frame(performance.now());
 }
@@ -400,6 +431,30 @@ on(el('directorSweep'),'change',()=>{
 });
 on(window,'resize',drawHeld);
 on(el('camera'),'change',()=>{camera=el('camera').value;director.hidden=camera!=='director';battle.focus();});
+on(el('plan'),'click',togglePlan);
+on(el('rate'),'change',resetTempo);
+on(el('sections'),'click',e=>{
+  if(mode!=='live'||!isFront())return;
+  const n=Number(e.target.dataset.section);
+  if(!n)return;
+  setSelected(friendly().filter(a=>a.section===n).map(a=>a.id));
+  const first=roster.get([...selected][0])?.button;
+  if(first)el('roster').scrollTop=first.offsetTop-el('roster').offsetTop;
+  el('feedback').textContent='Section '+n+' · '+selected.size+' crews selected.';
+});
+function quickDoctrine(doctrine){
+  if(!isFront()||mode!=='live')return;
+  el('doctrine').value=doctrine;
+  give({type:'DOCTRINE',doctrine},false);
+  if([...selected].some(id=>world.units[id].queue.length))
+    el('feedback').textContent+=' Existing orders run first.';
+}
+for(const [id,doctrine] of [['push','ASSAULT'],['guard','DEFEND']]){
+  on(el(id),'click',event=>{
+    quickDoctrine(doctrine);
+    if(event.detail)(screen==='map'?canvas:battle).focus({preventScroll:true});
+  });
+}
 on(el('primary'),'click',()=>start(mode!=='paused'));
 on(el('restart'),'click',()=>start(true));
 on(el('pause'),'click',()=>pause());
@@ -417,6 +472,9 @@ on(window,'keydown',e=>{
     return;
   }
   if(mode!=='live' || e.target.closest('input,select,textarea'))return;
+  if(isFront() && e.code==='Space' && !e.ctrlKey && !e.target.closest('button,a,summary')){
+    e.preventDefault();if(!e.repeat)togglePlan();return;
+  }
   const n=/^Digit([1-9])$/.exec(e.code);
   if(n){e.preventDefault();if(!e.repeat)group(n[1],e.ctrlKey);return;}
   if(e.ctrlKey)return;
@@ -465,11 +523,14 @@ on(el('openReplay'),'change',async()=>{
     const recovered=await openCommandReplay(await file.text(),{signal:controller.signal,
       onProgress:n=>el('report').textContent='Verifying tick '+n+'…'});
     controller.signal.throwIfAborted();
-    world=recovered;map=new StrategicMap(canvas,world);selected.clear();groups.clear();contactKey=undefined;
+    planning=false;world=recovered;map=new StrategicMap(canvas,world);if(isFront())map.zoom=1.12;selected.clear();groups.clear();contactKey=undefined;
     showScreen('map');draw();dialog('verified',world.status+' · '+world.tick+' reproduced ticks · '+world.score+' points.');
     const r=commandReceipt(world);el('report').textContent='Verified state '+r.stateHash+' · events '+r.eventHash;
   }catch(error){
-    if(!controller.signal.aborted)el('report').textContent='Replay rejected. '+error.message;
+    if(!controller.signal.aborted){
+      const help=error.message==='Tactical replay diverged'?' Try the browser version used to record this battle.':'';
+      el('report').textContent='Replay rejected. '+error.message+help;
+    }
   }finally{if(loading===controller)loading=null;}
 });
 
@@ -479,7 +540,7 @@ export function inspect(){
     const [u,v]=tr.screen(a.p[0],a.p[2]);
     return {id:a.id,x:a.p[0],z:a.p[2],u:u+r.left,v:v+r.top,...(!world.tactical||a.faction==='cobalt'?{hp:a.hp}:{})};
   });
-  return structuredClone({mode,tick:world.tick,status:world.status,selected:[...selected],visible,
+  return structuredClone({mode,planning,tick:world.tick,status:world.status,selected:[...selected],visible,
     ...(world.tactical?{contacts:chartContacts(world,visibleActors()),
       assignments:Object.fromEntries(friendly().map(a=>[a.id,world.tactical.crews[a.id].task])),
       decisions:Object.fromEntries(friendly().map(a=>[a.id,world.tactical.crews[a.id].decision])),
@@ -493,4 +554,5 @@ el('directorInspector').hidden=!world.tactical;
 document.body.classList.toggle('overlord',Boolean(world.tactical));
 document.body.classList.toggle('big-battle',world.crewSets===3);
 if(world.tactical)document.querySelector('h1').textContent='Operation Overlord';
+if(isFront())map.zoom=1.12;
 initRoster();draw();dialog('briefing');

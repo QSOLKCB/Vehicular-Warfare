@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>War Room · Breakwater Reach</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./game/war-room.css"></head>
-<body><header><a href="./index.html" aria-label="Mission board">◂ Mission board</a><strong>WAR ROOM</strong><span>Breakwater Reach</span><button id="expand" aria-pressed="false">Expand chart</button><output id="clock">02:00</output><button id="pause">Pause</button></header>
+<body><header><a href="./index.html" aria-label="Mission board">◂ Mission board</a><strong>WAR ROOM</strong><span>Breakwater Reach</span><button id="expand" aria-pressed="false">Expand chart</button><div id="tempo" hidden>
+<button id="plan" type="button" aria-keyshortcuts="Space">Start battle</button>
+<select id="rate" aria-label="Battle speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select>
+</div><output id="clock">02:00</output><button id="pause">Pause</button></header>
 <main>
 <section id="display" aria-label="Strategic display">
 <canvas id="strategy" tabindex="0" aria-label="North-up command map. Click or drag to select. Right-click to order. Arrow keys pan."></canvas>
@@ -23,6 +26,11 @@
 </section>
 <aside><div class="sectionTitle"><small>COBALT COMMAND</small><h1>Breakwater Reach</h1></div>
 <p id="objective">Disable the shore relay, secure the crossing and disable two mobile defenders.</p>
+<section id="front" hidden aria-label="Section controls">
+<div id="phase"></div>
+<div id="sections"><button data-section="1">1 · Line</button><button data-section="2">2 · Support</button><button data-section="3">3 · Reserve</button></div>
+<div id="quick"><button id="push">Push crossing</button><button id="guard">Defend here</button></div>
+</section>
 <h2>Command roster <button id="all">Select all</button></h2><div id="roster"></div><label class="check"><input type="checkbox" id="multiSelect">Toggle individual crews</label>
 <section id="tactics" aria-label="Tactical command" hidden>
 <h2>Tactical command</h2>

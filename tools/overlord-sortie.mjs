@@ -32,30 +32,33 @@ export async function check({evaluate,send,sleep,screenshot,output}) {
     return wait(s=>s.mode==='briefing','briefing');
   }
   const initial=await open('#overlord');
-  assert.equal(initial.receipt.scenario,'breakwater-overlord-v1');
+  assert.equal(initial.receipt.scenario,'breakwater-overlord-v2');
   await screenshot('01-overlord-briefing');
   await click('#primary');
-  const cover='cobalt-tank-2',advance='cobalt-helicopter';
-  const unit=id=>click('[data-unit="'+id+'"]');
-  await unit(cover);await click('#multiSelect');await unit('cobalt-mech-2');
-  await field('doctrine','SUPPORT');await click('#assignDoctrine');
-  await click('#multiSelect');await unit(cover);
-  async function task(name,x,z){
-    await field('task',name);await field('taskEast',x);await field('taskSouth',z);
-    await click('#issueTask');
-  }
-  await task('COVER',-30,17);
-  await unit(advance);await task('ADVANCE',-30,3);
-  const started=await wait(s=>s.assignments[advance]?.cover===cover,'linked section tasks');
-  const start=initial.visible.find(a=>a.id===advance);
-  assert.ok(started.receipt.orders.some(o=>o.type==='DOCTRINE' && o.units.length===2));
-  const detected=started.contacts.find(c=>c.current);
-  assert.ok(detected?.source.startsWith('cobalt-') && detected.tick<=started.tick);
-  await click('#decisions summary');
-  const engaged=await wait(s=>s.units[advance].queue[0]?.type==='MOVE' && s.launches.some(
-    e=>e.owner===cover && e.tick>=(s.assignments[advance]?.releaseTick??s.assignments[advance]?.tick))
-    && Math.hypot(s.visible.find(a=>a.id===advance)?.x-start.x,s.visible.find(a=>a.id===advance)?.z-start.z)>1,
-    'covering launch during accepted advance');
+  const planning=await wait(s=>s.planning && s.mode==='live','deployment planning');
+  assert.equal(planning.tick,0);
+  await click('[data-section="2"]');await click('#push');
+  const ready=await inspect();
+  assert.equal(ready.selected.length,4);
+  assert.equal(ready.receipt.orders[0].doctrine,'ASSAULT');
+  assert.equal(ready.receipt.orders[0].tick,0);
+  const advance='cobalt-helicopter-2',start=ready.visible.find(a=>a.id===advance);
+  const detected=ready.contacts.find(c=>c.current);
+  assert.ok(detected?.source.startsWith('cobalt-') && detected.tick===0);
+  await screenshot('00-overlord-planning');
+  await field('rate',.25);await click('#plan');
+  await wait(s=>s.tick>60,'quarter speed');
+  await click('#plan');
+  const held=await inspect();
+  assert.ok(held.planning);
+  await sleep(180);
+  assert.equal((await inspect()).tick,held.tick);
+  await field('rate',1);
+  await click('#plan');
+  const engaged=await wait(s=>s.launches.length && s.visible.some(a=>a.id===advance &&
+    Math.hypot(a.x-start.x,a.z-start.z)>1),'moving section under fire');
+  assert.ok(engaged.tick>=360 && engaged.tick<1800);
+  await click('[data-unit="'+advance+'"]');
   await screenshot('02-overlord-map');
   await click('#tab');await field('camera','director');
   await wait(s=>s.director?.subject===advance,'director on advancing crew');
@@ -65,6 +68,7 @@ export async function check({evaluate,send,sleep,screenshot,output}) {
   await screenshot('03-overlord-director');
   await click('#tab');
   const end=await wait(s=>s.mode==='debrief','operation outcome',300000);
+  assert.equal(end.status,'victory');
   await screenshot('04-overlord-outcome');
   const dir=await mkdtemp(join(output,'download-'));
   await send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dir},null);
@@ -80,8 +84,28 @@ export async function check({evaluate,send,sleep,screenshot,output}) {
   await click('#inspectFrame');await wait(s=>s.mode==='inspection','inspect replay');
   assert.deepEqual((await inspect()).receipt,end.receipt);
   await click('#tab');await click('#primary');
+  // Exercise linked tasks separately so the default opening above only needs
+  // a single commander decision. Both tasks enter through the paused chart.
+  const cover='cobalt-tank',leader='cobalt-helicopter';
+  const unit=id=>click('[data-unit="'+id+'"]');
+  await unit(cover);await click('#multiSelect');await unit('cobalt-mech');
+  await field('doctrine','SUPPORT');await click('#assignDoctrine');
+  await click('#multiSelect');
+  async function task(id,name,x,z){
+    await unit(id);await field('task',name);await field('taskEast',x);await field('taskSouth',z);
+    await click('#issueTask');
+  }
+  await task(cover,'COVER',-18,37);await task(leader,'ADVANCE',-30,3);
+  const staged=await inspect();
+  assert.equal(staged.tick,0);assert.equal(staged.assignments[leader].cover,cover);
+  assert.ok(staged.receipt.orders.some(o=>o.type==='DOCTRINE' && o.units.length===2));
+  await click('#plan');
+  const linked=await wait(s=>s.launches.some(e=>e.owner===cover && e.tick>=s.assignments[leader].releaseTick),
+    'covering launch after release');
+  assert.ok(linked.visible.some(a=>a.id===leader && a.z<35));
   const lifecycle=[];
   for(const reason of ['pause','blur','pointercancel','contextloss']){
+    if((await inspect()).planning)await click('#plan');
     if(reason==='pause'){
       await click('aside > details summary');await click('#music');
       await wait(s=>s.metrics.audioActive,'mission audio');await click('#pause');
@@ -112,7 +136,8 @@ export async function check({evaluate,send,sleep,screenshot,output}) {
     await send('Page.navigate',{url:board});
     await until(()=>evaluate("document.readyState==='complete' && !!document.querySelector('#bigBattle')"),Boolean,'board');
     const brief=await open(link);
-    await click('#primary');const map=await wait(s=>s.tick>=45,'map frames');
+    await click('#primary');if(link==='#overlord')await click('#plan');
+    const map=await wait(s=>s.tick>=45,'map frames');
     await click('#tab');await wait(s=>s.metrics.buffers>0,'observer');
     const observer=await evaluate('('+sampleObserver+')()',16000);
     assert.ok(observer.rows.length>=8);
@@ -120,6 +145,5 @@ export async function check({evaluate,send,sleep,screenshot,output}) {
       observer,heap:await send('Runtime.getHeapUsage')});
   }
   return {recording:end.receipt,reopened:verified.receipt,detected,movement:[start,engaged.visible.find(a=>a.id===advance)],
-    engagement:{tick:engaged.tick,cover:engaged.assignments[cover],advance:engaged.assignments[advance],
-      launches:engaged.launches.filter(e=>e.owner===cover)},decisionText,lifecycle,profiles};
+    engagement:{tick:engaged.tick,launches:engaged.launches,advance:linked.assignments[leader],cover:linked.assignments[cover]},decisionText,lifecycle,profiles};
 }
