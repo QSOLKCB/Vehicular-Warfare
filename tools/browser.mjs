@@ -114,7 +114,9 @@ const quantiles=arr=>{
   return {p50:a[Math.floor(a.length*.5)],p95:a[Math.floor(a.length*.95)]};
 };
 try{
-  const version=await send('Browser.getVersion');
+  // Cold Chrome startup on shared runners can outlast the normal CDP
+  // request budget. Keep the shorter deadline for every subsequent call.
+  const version=await send('Browser.getVersion',{},null,60000);
   const {targetInfos}=await send('Target.getTargets');
   const page=targetInfos.find(t=>t.type==='page');
   ({sessionId}=await send('Target.attachToTarget',{targetId:page.targetId,flatten:true}));
