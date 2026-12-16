@@ -58,6 +58,8 @@ export async function check({evaluate,send,sleep,screenshot,output}) {
   const engaged=await wait(s=>s.launches.length && s.visible.some(a=>a.id===advance &&
     Math.hypot(a.x-start.x,a.z-start.z)>1),'moving section under fire');
   assert.ok(engaged.tick>=360 && engaged.tick<1800);
+  const roster=await evaluate("document.querySelector('[data-unit=cobalt-helicopter-2]').textContent");
+  assert.match(roster,/ASSAULT/);assert.doesNotMatch(roster,/ASSAULT · DEFEND/);
   await click('[data-unit="'+advance+'"]');
   await screenshot('02-overlord-map');
   await click('#tab');await field('camera','director');

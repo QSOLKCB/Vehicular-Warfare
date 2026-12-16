@@ -109,14 +109,17 @@ function selectOne(id,toggle){
   if(toggle && selected.has(id)){selected.delete(id);updateUi(visibleActors());}
   else setSelected([id],toggle);
 }
-function orderLabel(u){
+function orderLabel(u,automatic=false){
   const head=u.queue[0],last=u.lastResult;
+  if(!head && automatic && planning && !last)return 'ready';
   if(!head)return u.status+(last ? ' · '+last.reason : '');
   const metres=Number.isFinite(u.distance)?' · '+Math.round(u.distance)+' m':'';
   const route=head.route?.length>1?' · '+head.route.length+' legs':'';
   const queued=u.queue.length>1?' · '+(u.queue.length-1)+' queued':'';
   const history=last?' · last '+last.type+' '+last.status:'';
-  return head.type+' · '+(u.onStation?'on station':u.status)+metres+route+queued+history;
+  // AI routes use a DEFEND leg internally even for an assault. The roster
+  // should show the doctrine and progress, plus any explicit commander order.
+  return (automatic?'':head.type+' · ')+(u.onStation?'on station':u.status)+metres+route+queued+history;
 }
 function initRoster(){
   const rows=[];
@@ -140,7 +143,7 @@ function updateUi(visible){
     changeText(r.hp,a.hp+' HP');
     const unit=world.units[a.id],crew=world.tactical?.crews[a.id];
     const controller=crew && !unit.queue.length && a.hp ? crew.controller : unit;
-    changeText(r.state,(crew?crew.doctrine+' · ':'')+orderLabel(controller));
+    changeText(r.state,(crew?crew.doctrine+' · ':'')+orderLabel(controller,isFront() && controller!==unit));
   }
   const enemies=visible.filter(a=>a.faction==='ember'),key=enemies.map(a=>a.id).join(',');
   if(key!==contactKey){
