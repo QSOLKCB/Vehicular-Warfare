@@ -1,0 +1,412 @@
+{
+  "source": "a70ae825fcbc0fdb372756ca283d89a78dbf44e5",
+  "servedTree": {
+    "revision": "a70ae825fcbc0fdb372756ca283d89a78dbf44e5",
+    "files": 105,
+    "sha256": "55184e798e5f5a17ce296532d8e9bc680abba06f206ed1a9defc09ace6d49c7a"
+  },
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "HeadlessChrome/141.0.7390.0",
+    "revision": "@d481efce5eb300acbb896686676ebd0352a6f1db",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.0 Safari/537.36",
+    "jsVersion": "14.1.146"
+  },
+  "backend": "software",
+  "errors": [],
+  "recording": {
+    "version": 3,
+    "source": "vw-tact-005:8b2b37d6cd896eb7dba5a2800b37e7af646024d47a0ad6f08897c057efdac441",
+    "scenario": "breakwater-overlord-v2",
+    "seed": 2505,
+    "roster": [
+      {
+        "id": "cobalt-helicopter",
+        "kind": "helicopter",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-tank",
+        "kind": "tank",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-mech",
+        "kind": "mech",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-ship",
+        "kind": "ship",
+        "faction": "cobalt"
+      },
+      {
+        "id": "ember-helicopter",
+        "kind": "helicopter",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-tank",
+        "kind": "tank",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-mech",
+        "kind": "mech",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-ship",
+        "kind": "ship",
+        "faction": "ember"
+      },
+      {
+        "id": "cobalt-helicopter-2",
+        "kind": "helicopter",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-tank-2",
+        "kind": "tank",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-mech-2",
+        "kind": "mech",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-ship-2",
+        "kind": "ship",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-helicopter-3",
+        "kind": "helicopter",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-tank-3",
+        "kind": "tank",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-mech-3",
+        "kind": "mech",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-ship-3",
+        "kind": "ship",
+        "faction": "cobalt"
+      },
+      {
+        "id": "ember-helicopter-2",
+        "kind": "helicopter",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-tank-2",
+        "kind": "tank",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-mech-2",
+        "kind": "mech",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-ship-2",
+        "kind": "ship",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-helicopter-3",
+        "kind": "helicopter",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-tank-3",
+        "kind": "tank",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-mech-3",
+        "kind": "mech",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-ship-3",
+        "kind": "ship",
+        "faction": "ember"
+      },
+      {
+        "id": "relay",
+        "kind": "relay",
+        "faction": "ember"
+      }
+    ],
+    "orders": [
+      {
+        "tick": 0,
+        "units": [
+          "cobalt-helicopter-2",
+          "cobalt-mech-2",
+          "cobalt-ship-2",
+          "cobalt-tank-2"
+        ],
+        "type": "DOCTRINE",
+        "append": false,
+        "doctrine": "ASSAULT"
+      }
+    ],
+    "ticks": 3830,
+    "stateHash": "cdefb5b5",
+    "eventHash": "5dc638f9",
+    "outcome": "victory"
+  },
+  "reopened": {
+    "version": 3,
+    "source": "vw-tact-005:8b2b37d6cd896eb7dba5a2800b37e7af646024d47a0ad6f08897c057efdac441",
+    "scenario": "breakwater-overlord-v2",
+    "seed": 2505,
+    "roster": [
+      {
+        "id": "cobalt-helicopter",
+        "kind": "helicopter",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-tank",
+        "kind": "tank",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-mech",
+        "kind": "mech",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-ship",
+        "kind": "ship",
+        "faction": "cobalt"
+      },
+      {
+        "id": "ember-helicopter",
+        "kind": "helicopter",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-tank",
+        "kind": "tank",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-mech",
+        "kind": "mech",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-ship",
+        "kind": "ship",
+        "faction": "ember"
+      },
+      {
+        "id": "cobalt-helicopter-2",
+        "kind": "helicopter",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-tank-2",
+        "kind": "tank",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-mech-2",
+        "kind": "mech",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-ship-2",
+        "kind": "ship",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-helicopter-3",
+        "kind": "helicopter",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-tank-3",
+        "kind": "tank",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-mech-3",
+        "kind": "mech",
+        "faction": "cobalt"
+      },
+      {
+        "id": "cobalt-ship-3",
+        "kind": "ship",
+        "faction": "cobalt"
+      },
+      {
+        "id": "ember-helicopter-2",
+        "kind": "helicopter",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-tank-2",
+        "kind": "tank",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-mech-2",
+        "kind": "mech",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-ship-2",
+        "kind": "ship",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-helicopter-3",
+        "kind": "helicopter",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-tank-3",
+        "kind": "tank",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-mech-3",
+        "kind": "mech",
+        "faction": "ember"
+      },
+      {
+        "id": "ember-ship-3",
+        "kind": "ship",
+        "faction": "ember"
+      },
+      {
+        "id": "relay",
+        "kind": "relay",
+        "faction": "ember"
+      }
+    ],
+    "orders": [
+      {
+        "tick": 0,
+        "units": [
+          "cobalt-helicopter-2",
+          "cobalt-mech-2",
+          "cobalt-ship-2",
+          "cobalt-tank-2"
+        ],
+        "type": "DOCTRINE",
+        "append": false,
+        "doctrine": "ASSAULT"
+      }
+    ],
+    "ticks": 3830,
+    "stateHash": "cdefb5b5",
+    "eventHash": "5dc638f9",
+    "outcome": "victory"
+  },
+  "movement": [
+    {
+      "id": "cobalt-helicopter-2",
+      "x": -44,
+      "z": 70,
+      "u": 290.28444444444443,
+      "v": 567.8444444444444,
+      "hp": 200
+    },
+    {
+      "id": "cobalt-helicopter-2",
+      "x": -24.365676466603592,
+      "z": 47.89949598843598,
+      "u": 341.2900538012009,
+      "v": 510.4322462455148,
+      "hp": 200
+    }
+  ],
+  "engagement": {
+    "tick": 364,
+    "launches": [
+      {
+        "tick": 360,
+        "type": "launch",
+        "owner": "cobalt-helicopter",
+        "shot": 1,
+        "point": [
+          -29.115352944623464,
+          11.704984805289016,
+          34.837529420190684
+        ]
+      }
+    ],
+    "advance": {
+      "task": "ADVANCE",
+      "tick": 0,
+      "anchor": [
+        -30,
+        3
+      ],
+      "slot": [
+        -30,
+        3
+      ],
+      "approach": null,
+      "cover": "cobalt-tank",
+      "waiting": false,
+      "reason": "cover on station",
+      "coverOrderIndex": 1,
+      "active": true,
+      "releaseTick": 1
+    },
+    "cover": {
+      "task": "COVER",
+      "tick": 0,
+      "anchor": [
+        -18,
+        37
+      ],
+      "slot": [
+        -18,
+        37
+      ],
+      "approach": null,
+      "cover": null,
+      "waiting": false,
+      "reason": "occupy cover slot",
+      "orderIndex": 1,
+      "active": true
+    }
+  },
+  "lifecycle": [
+    {
+      "reason": "pause",
+      "tick": 501,
+      "buffers": 0
+    },
+    {
+      "reason": "blur",
+      "tick": 0,
+      "buffers": 0
+    },
+    {
+      "reason": "pointercancel",
+      "tick": 0,
+      "buffers": 0
+    },
+    {
+      "reason": "contextloss",
+      "tick": 24,
+      "buffers": 0
+    }
+  ]
+}

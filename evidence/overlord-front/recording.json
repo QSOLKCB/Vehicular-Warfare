@@ -1,0 +1,151 @@
+{
+  "version": 3,
+  "source": "vw-tact-005:8b2b37d6cd896eb7dba5a2800b37e7af646024d47a0ad6f08897c057efdac441",
+  "scenario": "breakwater-overlord-v2",
+  "seed": 2505,
+  "roster": [
+    {
+      "id": "cobalt-helicopter",
+      "kind": "helicopter",
+      "faction": "cobalt"
+    },
+    {
+      "id": "cobalt-tank",
+      "kind": "tank",
+      "faction": "cobalt"
+    },
+    {
+      "id": "cobalt-mech",
+      "kind": "mech",
+      "faction": "cobalt"
+    },
+    {
+      "id": "cobalt-ship",
+      "kind": "ship",
+      "faction": "cobalt"
+    },
+    {
+      "id": "ember-helicopter",
+      "kind": "helicopter",
+      "faction": "ember"
+    },
+    {
+      "id": "ember-tank",
+      "kind": "tank",
+      "faction": "ember"
+    },
+    {
+      "id": "ember-mech",
+      "kind": "mech",
+      "faction": "ember"
+    },
+    {
+      "id": "ember-ship",
+      "kind": "ship",
+      "faction": "ember"
+    },
+    {
+      "id": "cobalt-helicopter-2",
+      "kind": "helicopter",
+      "faction": "cobalt"
+    },
+    {
+      "id": "cobalt-tank-2",
+      "kind": "tank",
+      "faction": "cobalt"
+    },
+    {
+      "id": "cobalt-mech-2",
+      "kind": "mech",
+      "faction": "cobalt"
+    },
+    {
+      "id": "cobalt-ship-2",
+      "kind": "ship",
+      "faction": "cobalt"
+    },
+    {
+      "id": "cobalt-helicopter-3",
+      "kind": "helicopter",
+      "faction": "cobalt"
+    },
+    {
+      "id": "cobalt-tank-3",
+      "kind": "tank",
+      "faction": "cobalt"
+    },
+    {
+      "id": "cobalt-mech-3",
+      "kind": "mech",
+      "faction": "cobalt"
+    },
+    {
+      "id": "cobalt-ship-3",
+      "kind": "ship",
+      "faction": "cobalt"
+    },
+    {
+      "id": "ember-helicopter-2",
+      "kind": "helicopter",
+      "faction": "ember"
+    },
+    {
+      "id": "ember-tank-2",
+      "kind": "tank",
+      "faction": "ember"
+    },
+    {
+      "id": "ember-mech-2",
+      "kind": "mech",
+      "faction": "ember"
+    },
+    {
+      "id": "ember-ship-2",
+      "kind": "ship",
+      "faction": "ember"
+    },
+    {
+      "id": "ember-helicopter-3",
+      "kind": "helicopter",
+      "faction": "ember"
+    },
+    {
+      "id": "ember-tank-3",
+      "kind": "tank",
+      "faction": "ember"
+    },
+    {
+      "id": "ember-mech-3",
+      "kind": "mech",
+      "faction": "ember"
+    },
+    {
+      "id": "ember-ship-3",
+      "kind": "ship",
+      "faction": "ember"
+    },
+    {
+      "id": "relay",
+      "kind": "relay",
+      "faction": "ember"
+    }
+  ],
+  "orders": [
+    {
+      "tick": 0,
+      "units": [
+        "cobalt-helicopter-2",
+        "cobalt-mech-2",
+        "cobalt-ship-2",
+        "cobalt-tank-2"
+      ],
+      "type": "DOCTRINE",
+      "append": false,
+      "doctrine": "ASSAULT"
+    }
+  ],
+  "ticks": 3830,
+  "stateHash": "cdefb5b5",
+  "eventHash": "5dc638f9",
+  "outcome": "victory"
+}
