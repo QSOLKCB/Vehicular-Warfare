@@ -52,12 +52,13 @@ function instruction(w,raw,type){
   return Object.freeze(accepted);
 }
 
-export function makeOverlordScenario({id,source,groupPlan=null,beforeGroupStep=null}){
+export function makeOverlordScenario({id,source,groupPlan=null,beforeGroupStep=null,deploy=null}){
   function createWorld(pack){
     const w=bigBattle.createWorld(pack);
     w.scenario=id;
     w.tactical={crews:{},intel:createIntelligence(),decisions:0,decisionHash:2166136261};
     for(const a of w.actors)w.tactical.crews[a.id]=newCrew(a);
+    deploy?.(w);
     sampleIntelligence(w,w.tactical.intel);
     return w;
   }

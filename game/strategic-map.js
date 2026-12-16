@@ -81,7 +81,7 @@ export class StrategicMap{
     }
     return best;
   }
-  draw(w,visible,selected,box,retro){
+  draw(w,visible,selected,box,retro,pulses=null,planning=false){
     const c=this.canvas,ctx=this.ctx,W=c.clientWidth,H=c.clientHeight;
     if(!W||!H)return;
     const dpr=Math.min(window.devicePixelRatio||1,2,2560/W,2048/H);
@@ -112,7 +112,21 @@ export class StrategicMap{
       if(a.faction!=='cobalt')continue;
       let [px,py]=screen(a.p[0],a.p[2]);
       const orders=w.units[a.id].queue;
-      const autonomous=w.tactical?.crews[a.id]?.controller.queue;
+      const crew=w.tactical?.crews[a.id];
+      const autonomous=crew?.controller.queue;
+      // At a held tick the AI has not computed its new route yet. Show the
+      // requested objective as a bearing only, never as a validated route.
+      if(planning && !orders.length && crew?.doctrine==='ASSAULT'){
+        const tx=a.kind==='ship'?screen(a.home[0],w.beacon[2])[0]:gx;
+        const angle=Math.atan2(gy-py,tx-px);
+        if(Math.hypot(tx-px,gy-py)>24){
+          ctx.save();ctx.translate(px,py);ctx.rotate(angle);
+          ctx.strokeStyle='#fff6bb';ctx.lineWidth=2;ctx.beginPath();
+          ctx.moveTo(16,0);ctx.lineTo(32,0);ctx.moveTo(26,-5);ctx.lineTo(32,0);ctx.lineTo(26,5);
+          ctx.stroke();ctx.restore();
+        }
+        continue;
+      }
       for(const order of orders.length?orders:autonomous??[]){
         let goal=order;
         if(order.type==='ATTACK'){
@@ -152,6 +166,30 @@ export class StrategicMap{
         ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.stroke();
       }
       ctx.setLineDash([]);
+    }
+    if(pulses){
+      for(const s of pulses){
+        const [x,y]=screen(s.p[0],s.p[2]);
+        ctx.fillStyle=s.faction==='cobalt'?'#cefffc':'#ffbb84';
+        ctx.beginPath();ctx.arc(x,y,2.6,0,2*Math.PI);ctx.fill();
+        ctx.strokeStyle='#15252f';ctx.lineWidth=1;ctx.stroke();
+      }
+      for(const a of visible){
+        const [x,y]=screen(a.p[0],a.p[2]);
+        if(a.kind==='relay'){
+          ctx.font='bold 11px monospace';ctx.textAlign='left';ctx.lineWidth=3;
+          ctx.strokeStyle='#37251d';ctx.fillStyle='#ffdeba';
+          ctx.strokeText('RELAY',x+11,y+4);ctx.fillText('RELAY',x+11,y+4);
+        }
+        if(a.faction!=='cobalt')continue;
+        ctx.fillStyle='#0d2327';ctx.fillRect(x-10,y-15,20,5);
+        ctx.fillStyle=a.hp<a.maxHp*.4?'#ffb16a':'#80ffcb';
+        ctx.fillRect(x-9,y-14,18*a.hp/a.maxHp,3);
+        if(scale<3.5){
+          ctx.font='bold 10px monospace';ctx.fillStyle='#f3ffe4';ctx.strokeStyle='#162f31';ctx.lineWidth=3;
+          ctx.strokeText(a.section,x+7,y+10);ctx.fillText(a.section,x+7,y+10);
+        }
+      }
     }
     if(box){ctx.fillStyle='#b5fbd12a';ctx.strokeStyle='#efffd6';ctx.lineWidth=1;ctx.fillRect(...box);ctx.strokeRect(...box);}
     ctx.restore();

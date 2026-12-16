@@ -4,6 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 
 const recordings = [
+  ['overlord','evidence/overlord/native-recording.json'],
+  ['overlord','evidence/overlord/software-recording.json'],
   ['warRoom','evidence/war-room/browser/native-replay.json'],
   ['warRoom','evidence/war-room/browser/software-replay.json'],
   ['formationRoom','evidence/formation-intelligence/formation-replay.json'],
@@ -12,7 +14,7 @@ const recordings = [
 ];
 
 export async function check({evaluate,send,sleep}) {
-  const links = await evaluate("Object.fromEntries(['warRoom','formationRoom','bigBattle'].map(id=>[id,document.getElementById(id).href]))");
+  const links = await evaluate("Object.fromEntries(['warRoom','formationRoom','bigBattle','overlord'].map(id=>[id,document.getElementById(id).href]))");
   const results=[];
   for (const [mission,file] of recordings) {
     const expected=JSON.parse(await readFile(file,'utf8'));

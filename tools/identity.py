@@ -10,6 +10,13 @@ def source_id(prefix, destination, output, modules, *, historical_exports=False,
     digest = hashlib.sha256()
     for path in sorted(files):
         content = path.read_bytes()
+        if path == Path("sim/overlord.js") and prefix in ("vw-tact-002", "vw-tact-003"):
+            # Only the new front passes a deployment callback. Verify the full
+            # historical module byte for byte before retaining either v1 ID.
+            content = content.replace(b"beforeGroupStep=null,deploy=null})", b"beforeGroupStep=null})", 1)
+            content = content.replace(b"    deploy?.(w);\n", b"", 1)
+            if hashlib.sha256(content).hexdigest() != "2343bf20e1ef96aaa1b056be000fb39f2afe3deefdb859768abd2afc4a1b1c3b":
+                raise ValueError("Review Overlord v1 replay compatibility")
         if path == Path("sim/command-control.js") and not doctrine_exports:
             # Earlier identities cover the exact bytes before this named-export
             # declaration. Its helpers themselves remain part of every identity.
@@ -61,3 +68,5 @@ overlord_modules = formation_modules + ("formation-identity", "big-battle", "big
 source_id("vw-tact-002", "OVERLORD_SOURCE", "overlord-identity.js", overlord_modules, doctrine_exports=True)
 source_id("vw-tact-003", "OVERLORD_SOURCE", "coordinated-overlord-identity.js",
           overlord_modules + ("overlord-identity", "overlord-groups", "coordinated-overlord"), doctrine_exports=True)
+source_id("vw-tact-005", "FRONT_SOURCE", "overlord-front-identity.js",
+          overlord_modules + ("overlord-identity", "overlord-groups", "overlord-front"), doctrine_exports=True)

@@ -37,3 +37,34 @@ body.inspecting main { grid-template-columns:1fr; grid-template-rows:1fr; }
 #issueTask { width: 100%; }
 body.overlord #roster { max-height: 10rem; }
 #directorDecision { white-space: pre-wrap; font: 12px/1.45 ui-monospace,monospace; }
+
+/* Command tempo stays accessible above the map, even when the roster is hidden. */
+#tempo,#quick,#sections{display:flex;gap:5px}
+#tempo{margin-left:auto}
+#tempo:not([hidden])+#clock{margin-left:0}
+#plan,#quick button,#sections button{font-size:13px;font-weight:650}
+#plan{min-width:116px;background:#26494b;color:#dfffee}
+.planning #plan{background:#c7f3bd;color:#122c26;border-color:#dbffbf}
+.planning #strategy{outline:2px solid #c7f3bd;outline-offset:-2px}
+#phase{font:12px/1.45 ui-monospace,monospace;color:#ffc187;padding:6px 0}
+.planning #phase{color:var(--mint)}
+#sections button,#quick button{flex:1;padding:8px 2px}
+#sections button[aria-pressed=true]{color:#102e2d;background:#b4eddb}
+#quick{margin-top:5px}
+#push{color:#f9d2a8;border-color:#9c7756}
+#guard{color:#bbeddd}
+body.overlord #objective{font-size:13px;margin:7px 0 3px}
+body.overlord aside{scrollbar-gutter:stable}
+body.overlord .unit{padding:5px 8px}
+@media(min-width:960px){body.overlord:not(.expanded):not(.inspecting) main{grid-template-columns:minmax(0,1fr) 322px}}
+@media(max-width:1000px){body.overlord header span,body.overlord header strong{display:none}}
+@media(max-width:650px){
+  body.overlord header{gap:6px;flex-wrap:wrap;height:auto;padding:7px 9px}
+  body.overlord header button,body.overlord header select{padding:5px;font-size:12px}
+  body.overlord header a{font-size:0}
+  body.overlord header a:after{content:'◂ Back';font-size:12px}
+  body.overlord #plan{min-width:0}
+  body.overlord #expand{display:none}
+  body.overlord #feedback{font-size:10px;top:4px;left:110px;max-width:calc(100% - 116px)}
+  body.overlord #roster{grid-template-columns:1fr}
+}
